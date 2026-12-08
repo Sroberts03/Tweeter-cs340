@@ -1294,3 +1294,20 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
 
 **Not done by AI:** Remaining Phase 2 tasks (`FollowFetcher` and `FeedUpdater` handlers, and `DynamoFeedDao` retry backoff).
+
+
+---
+
+**Date:** 2026-12-08
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "ok start the next task" (Task 4 of Phase 2 in `specs/2026-12-08-milestone-4b.md`)
+
+**Changes:**
+- `tweeter-server/src/features/post/handlers/SqsEvent.ts` — added minimal `SqsEvent` and `SqsRecord` TypeScript interfaces for SQS-triggered Lambda handlers.
+- `tweeter-server/src/features/post/StatusFanoutService.ts` — created `StatusFanoutService` with `fetchFollowersForStatus(status)` to paginate `ISocialDao.getPageOfFollowers` (100 per page) and enqueue batches via `IStatusQueueDao.sendFeedUpdateMessage`.
+- `tweeter-server/src/features/post/handlers/FollowFetcher.ts` — created `FollowFetcher` SQS handler matching `template.yaml` (`features/post/handlers/FollowFetcher.handler`).
+- `specs/2026-12-08-milestone-4b.md` — marked `FollowFetcher` task as completed.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Remaining Phase 2 tasks (`FeedUpdater` handler/service and `DynamoFeedDao` retry backoff).
