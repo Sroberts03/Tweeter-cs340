@@ -179,13 +179,13 @@ Uncomment and configure the SQS queues and worker Lambdas in `tweeter-server/tem
   - [x] Install `@aws-sdk/client-sqs` in `tweeter-server/package.json`.
   - [x] Add `PostStatusQueue` and `FeedUpdateQueue` to `tweeter-server/template.yaml`.
   - [x] Add `followFetcherFunction` and `feedUpdaterFunction` with SQS triggers and environment variables in `template.yaml`.
-- [ ] **Phase 2: Queue DAO & Service Refactoring**
+- [x] **Phase 2: Queue DAO & Service Refactoring**
   - [x] Create `IStatusQueueDao` interface and `SqsStatusQueueDao` implementation.
   - [x] Register `getStatusQueueDao()` in `IDaoFactory` and `DynamoDaoFactory`.
   - [x] Update `PostService.postStatus` to write to `story` and enqueue to `PostStatusQueue` (removing synchronous fanout).
   - [x] Implement `FollowFetcher` handler/service to paginate `socialDao.getPageOfFollowers` and enqueue batches to `FeedUpdateQueue`.
   - [x] Implement `FeedUpdater` handler/service to call `feedDao.batchWriteFeedItems`.
-  - [ ] Add exponential backoff + jitter on `UnprocessedItems` in `DynamoFeedDao.batchWriteFeedItems`.
+  - [x] Add exponential backoff + jitter on `UnprocessedItems` in `DynamoFeedDao.batchWriteFeedItems`.
 - [ ] **Phase 3: 10,000-User Seeding & Performance Verification**
   - [ ] Create/update batch seed script (`tweeter-server/scripts/seed-scale.ts` or similar) using 25-item `BatchWriteCommand` for ~10,000 users and 10,000+ followers on one target user.
   - [ ] Temporarily scale `user` / `follow` / `follow_index` WCUs, run seed script, and scale WCUs back down.

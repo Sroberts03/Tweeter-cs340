@@ -23,6 +23,9 @@ export class DynamoFeedDao implements IFeedDao {
   public static readonly PARTITION_KEY = "receiver_alias" as const;
   public static readonly SORT_KEY = "timestamp" as const;
   private static readonly MAX_BATCH_WRITE_SIZE = 25;
+  private static readonly BASE_BACKOFF_MS = 50;
+  private static readonly MAX_BACKOFF_MS = 5000;
+  private static readonly MAX_BATCH_RETRY_ATTEMPTS = 10;
 
   public async getPageOfFeedItems(
     receiverAlias: string,
@@ -108,29 +111,42 @@ export class DynamoFeedDao implements IFeedDao {
         [DynamoFeedDao.TABLE_NAME]: writeRequests,
       };
 
-      // Loop to retry any unprocessed items (due to throttling/capacity)
+      // Loop to retry any unprocessed items with exponential backoff + jitter
+      let attempt = 0;
       do {
         const command = new BatchWriteCommand({
           RequestItems: requestItems,
         });
 
         const response = await client.send(command);
+        const unprocessed =
+          response.UnprocessedItems?.[DynamoFeedDao.TABLE_NAME];
 
-        if (
-          response.UnprocessedItems &&
-          Object.keys(response.UnprocessedItems).length > 0 &&
-          response.UnprocessedItems[DynamoFeedDao.TABLE_NAME]?.length > 0
-        ) {
+        if (unprocessed && unprocessed.length > 0) {
+          if (attempt >= DynamoFeedDao.MAX_BATCH_RETRY_ATTEMPTS) {
+            throw new Error(
+              `[Internal Server Error] Exceeded max retries writing ${unprocessed.length} feed items`
+            );
+          }
+
           requestItems = {
-            [DynamoFeedDao.TABLE_NAME]:
-              response.UnprocessedItems[DynamoFeedDao.TABLE_NAME],
+            [DynamoFeedDao.TABLE_NAME]: unprocessed,
           };
-          // Short exponential backoff before retrying unprocessed items
-          await new Promise((res) => setTimeout(res, 50));
+          await this.backoffWithJitter(attempt);
+          attempt++;
         } else {
           break;
         }
       } while (true);
     }
+  }
+
+  private async backoffWithJitter(attempt: number): Promise<void> {
+    const exponentialCap = Math.min(
+      DynamoFeedDao.MAX_BACKOFF_MS,
+      DynamoFeedDao.BASE_BACKOFF_MS * Math.pow(2, attempt)
+    );
+    const delayMs = Math.floor(Math.random() * exponentialCap);
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
   }
 }

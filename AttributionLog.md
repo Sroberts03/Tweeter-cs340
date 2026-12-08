@@ -1343,3 +1343,18 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
 
 **Not done by AI:** Final Phase 2 task (`DynamoFeedDao.batchWriteFeedItems` exponential backoff + jitter on `UnprocessedItems`).
+
+
+---
+
+**Date:** 2026-12-08
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "ok lets do the next task" (Task 6 of Phase 2 in `specs/2026-12-08-milestone-4b.md`)
+
+**Changes:**
+- `tweeter-server/src/features/post/dal/dao/DynamoFeedDao.ts` — replaced the fixed 50ms retry delay in `batchWriteFeedItems` with `backoffWithJitter(attempt)` (exponential backoff capped at 5s with full jitter, plus a 10-attempt retry guard).
+- `specs/2026-12-08-milestone-4b.md` — marked `DynamoFeedDao` backoff task and Phase 2 as completed.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Phases 3–5 of Milestone 4B (10K user/follower batch seeding script, SAM deployment & performance verification, and Jest + `ts-mockito` integration test).
