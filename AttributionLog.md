@@ -1279,3 +1279,18 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
 
 **Not done by AI:** Remaining Phase 2 tasks (`PostService.postStatus` update, `FollowFetcher` and `FeedUpdater` handlers, and `DynamoFeedDao` retry backoff).
+
+
+---
+
+**Date:** 2026-12-08
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "ok next task" (Task 3 of Phase 2 in `specs/2026-12-08-milestone-4b.md`)
+
+**Changes:**
+- `tweeter-server/src/features/post/PostService.ts` — replaced synchronous `ISocialDao` follower pagination and `IFeedDao.batchWriteFeedItems` fanout in `postStatus` with `IStatusQueueDao.sendPostStatusMessage(newStatus)`.
+- `specs/2026-12-08-milestone-4b.md` — marked `Update PostService.postStatus` task as completed.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Remaining Phase 2 tasks (`FollowFetcher` and `FeedUpdater` handlers, and `DynamoFeedDao` retry backoff).

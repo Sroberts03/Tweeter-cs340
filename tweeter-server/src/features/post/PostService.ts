@@ -2,8 +2,8 @@ import { AuthToken, Status } from "tweeter-shared";
 import { IDaoFactory } from "../../dal/interface/IDaoFactory";
 import { Service } from "../../Service";
 import { AuthorizationService } from "../auth/AuthorizationService";
-import { ISocialDao } from "../social/dal/interface/ISocialDao";
 import { IFeedDao } from "./dal/interface/IFeedDao";
+import { IStatusQueueDao } from "./dal/interface/IStatusQueueDao";
 import { IStoryDao } from "./dal/interface/IStoryDao";
 
 type StatusPageType = "story" | "feed";
@@ -11,13 +11,13 @@ type StatusPageType = "story" | "feed";
 export class PostService implements Service {
   private readonly storyDao: IStoryDao;
   private readonly feedDao: IFeedDao;
-  private readonly socialDao: ISocialDao;
+  private readonly statusQueueDao: IStatusQueueDao;
   private readonly authService: AuthorizationService;
 
   public constructor(daoFactory: IDaoFactory) {
     this.storyDao = daoFactory.getStoryDao();
     this.feedDao = daoFactory.getFeedDao();
-    this.socialDao = daoFactory.getSocialDao();
+    this.statusQueueDao = daoFactory.getStatusQueueDao();
     this.authService = new AuthorizationService(daoFactory);
   }
 
@@ -77,43 +77,7 @@ export class PostService implements Service {
     // 1. Save status to author's story
     await this.storyDao.putStory(newStatus);
 
-    // 2. Retrieve all followers of the author to fan out
-    const followerAliases = await this.getAllFollowerAliases(callerAlias);
-
-    // 3. Batch write status into all followers' feeds
-    if (followerAliases.length > 0) {
-      await this.feedDao.batchWriteFeedItems(followerAliases, newStatus);
-    }
-  }
-
-  /**
-   * Helper to retrieve all follower aliases for the author across all pages.
-   */
-  private async getAllFollowerAliases(authorAlias: string): Promise<string[]> {
-    const followerAliases: string[] = [];
-    let lastFollower: string | null = null;
-    let hasMore = true;
-    const batchSize = 100;
-
-    while (hasMore) {
-      const [followers, more] = await this.socialDao.getPageOfFollowers(
-        authorAlias,
-        batchSize,
-        lastFollower
-      );
-
-      for (const follower of followers) {
-        followerAliases.push(follower.alias);
-      }
-
-      hasMore = more;
-      if (followers.length > 0) {
-        lastFollower = followers[followers.length - 1].alias;
-      } else {
-        break;
-      }
-    }
-
-    return followerAliases;
+    // 2. Enqueue status for asynchronous follower fanout via SQS
+    await this.statusQueueDao.sendPostStatusMessage(newStatus);
   }
 }
