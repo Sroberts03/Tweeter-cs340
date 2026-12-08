@@ -332,13 +332,20 @@ Resources:
 
 
   #
-  # SQS Queues  (This will become relevant in Milestone 4. For M3, leave this section commented out.)
+  # SQS Queues
   #
 
-  #   MyQueue:
-  #     Type: AWS::SQS::Queue
-  #     Properties:
-  #       QueueName: MyQueue
+  PostStatusQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: PostStatusQueue
+      VisibilityTimeout: 120
+
+  FeedUpdateQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: FeedUpdateQueue
+      VisibilityTimeout: 120
 
 
   #
@@ -558,6 +565,9 @@ Resources:
       FunctionName: postStatusFunction
       Handler: features/post/handlers/PostStatus.handler
       Policies: *commonPolicies
+      Environment:
+        Variables:
+          POST_STATUS_QUEUE_URL: !Ref PostStatusQueue
       Events:
         PostApi:
           Type: Api
@@ -568,21 +578,41 @@ Resources:
 
 
   #
-  # SQS Queue Lambda Functions  (This will become relevant in Milestone 4. For M3, leave this section commented out.)
+  # SQS Queue Lambda Functions
   #
 
-  #   MyQueueFunction:
-  #     Type: AWS::Serverless::Function
-  #     Properties:
-  #       FunctionName: MyQueueFunction
-  #       Handler: <PATH TO LAMBDA HANDLER>
-  #       Policies: *commonPolicies
-  #       Events:
-  #         SQSTrigger:
-  #           Type: SQS
-  #           Properties:
-  #             Queue: !GetAtt MyQueue.Arn
-  #             Enabled: true
+  followFetcherFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: followFetcherFunction
+      Handler: features/post/handlers/FollowFetcher.handler
+      Timeout: 90
+      Policies: *commonPolicies
+      Environment:
+        Variables:
+          FEED_UPDATE_QUEUE_URL: !Ref FeedUpdateQueue
+      Events:
+        SQSTrigger:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt PostStatusQueue.Arn
+            BatchSize: 1
+            Enabled: true
+
+  feedUpdaterFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: feedUpdaterFunction
+      Handler: features/post/handlers/FeedUpdater.handler
+      Timeout: 60
+      Policies: *commonPolicies
+      Events:
+        SQSTrigger:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt FeedUpdateQueue.Arn
+            BatchSize: 1
+            Enabled: true
 
 
   #

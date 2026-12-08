@@ -1217,3 +1217,33 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed
 
 **Not done by AI:** None.
+
+
+---
+
+**Date:** 2026-12-08
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** Write a spec for Project Milestone 4 Part B: Scalable Status Processing, similar to `specs/2026-11-22-milestone-4a.md`.
+
+**Changes:**
+- `specs/2026-12-08-milestone-4b.md` — created specification covering the two-queue SQS asynchronous fanout architecture, SAM `template.yaml` changes, 10,000-user batch seeding, DynamoDB capacity/cost management ($\le 100$ WCU on `feed`), Jest + `ts-mockito` post-status integration test requirements, implementation checklist, and rubric breakdown.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Implementation of the Milestone 4B spec (SQS queues, worker Lambdas, 10K seed script, and integration test).
+
+
+---
+
+**Date:** 2026-12-08
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "ok i want you to start work on phase 1" (Phase 1 of `specs/2026-12-08-milestone-4b.md`)
+
+**Changes:**
+- `tweeter-server/package.json` & `tweeter-server/package-lock.json` — installed `@aws-sdk/client-sqs`.
+- `tweeter-server/template.yaml` — added `PostStatusQueue` and `FeedUpdateQueue` (`AWS::SQS::Queue` with `VisibilityTimeout: 120`), added `POST_STATUS_QUEUE_URL` environment variable to `postStatusFunction`, and added `followFetcherFunction` and `feedUpdaterFunction` with SQS event triggers and `FEED_UPDATE_QUEUE_URL`.
+- `specs/2026-12-08-milestone-4b.md` — marked Phase 1 checklist items as completed.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Phases 2–5 of Milestone 4B (SQS DAO, `FollowFetcher` / `FeedUpdater` handlers, `PostService` refactoring, 10K user seeding, and integration tests). Note that `followFetcherFunction` and `feedUpdaterFunction` point to handlers that will be created in Phase 2.
