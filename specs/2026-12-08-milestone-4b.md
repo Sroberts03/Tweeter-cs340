@@ -181,7 +181,7 @@ Uncomment and configure the SQS queues and worker Lambdas in `tweeter-server/tem
   - [x] Add `followFetcherFunction` and `feedUpdaterFunction` with SQS triggers and environment variables in `template.yaml`.
 - [ ] **Phase 2: Queue DAO & Service Refactoring**
   - [x] Create `IStatusQueueDao` interface and `SqsStatusQueueDao` implementation.
-  - [ ] Register `getStatusQueueDao()` in `IDaoFactory` and `DynamoDaoFactory`.
+  - [x] Register `getStatusQueueDao()` in `IDaoFactory` and `DynamoDaoFactory`.
   - [ ] Update `PostService.postStatus` to write to `story` and enqueue to `PostStatusQueue` (removing synchronous fanout).
   - [ ] Implement `FollowFetcher` handler/service to paginate `socialDao.getPageOfFollowers` and enqueue batches to `FeedUpdateQueue`.
   - [ ] Implement `FeedUpdater` handler/service to call `feedDao.batchWriteFeedItems`.

@@ -1263,3 +1263,19 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
 
 **Not done by AI:** Remaining Phase 2 tasks (`IDaoFactory` / `DynamoDaoFactory` registration, `PostService` update, `FollowFetcher` and `FeedUpdater` handlers, and `DynamoFeedDao` retry backoff).
+
+
+---
+
+**Date:** 2026-12-08
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "ok start the next task" (Task 2 of Phase 2 in `specs/2026-12-08-milestone-4b.md`)
+
+**Changes:**
+- `tweeter-server/src/dal/interface/IDaoFactory.ts` — added `getStatusQueueDao(): IStatusQueueDao`.
+- `tweeter-server/src/dal/dao/DynamoDaoFactory.ts` — implemented lazy-initialized `getStatusQueueDao()` returning `SqsStatusQueueDao`.
+- `specs/2026-12-08-milestone-4b.md` — marked `Register getStatusQueueDao() in IDaoFactory and DynamoDaoFactory` as completed.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Remaining Phase 2 tasks (`PostService.postStatus` update, `FollowFetcher` and `FeedUpdater` handlers, and `DynamoFeedDao` retry backoff).
