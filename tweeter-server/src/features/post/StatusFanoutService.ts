@@ -2,6 +2,7 @@ import { Status } from "tweeter-shared";
 import { IDaoFactory } from "../../dal/interface/IDaoFactory";
 import { Service } from "../../Service";
 import { ISocialDao } from "../social/dal/interface/ISocialDao";
+import { IFeedDao } from "./dal/interface/IFeedDao";
 import { IStatusQueueDao } from "./dal/interface/IStatusQueueDao";
 
 /**
@@ -11,10 +12,12 @@ export class StatusFanoutService implements Service {
   private static readonly FOLLOWER_PAGE_SIZE = 100;
 
   private readonly socialDao: ISocialDao;
+  private readonly feedDao: IFeedDao;
   private readonly statusQueueDao: IStatusQueueDao;
 
   public constructor(daoFactory: IDaoFactory) {
     this.socialDao = daoFactory.getSocialDao();
+    this.feedDao = daoFactory.getFeedDao();
     this.statusQueueDao = daoFactory.getStatusQueueDao();
   }
 
@@ -48,5 +51,22 @@ export class StatusFanoutService implements Service {
       hasMore = more;
       lastFollowerAlias = followerAliases[followerAliases.length - 1];
     }
+  }
+
+  /**
+   * Write a status into the pre-computed feeds of a batch of followers.
+   */
+  public async updateFeeds(
+    followerAliases: string[],
+    status: Status
+  ): Promise<void> {
+    if (!followerAliases || followerAliases.length === 0) {
+      return;
+    }
+    if (!status?.user?.alias) {
+      throw new Error("[Bad Request] Status with valid author is required");
+    }
+
+    await this.feedDao.batchWriteFeedItems(followerAliases, status);
   }
 }

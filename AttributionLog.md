@@ -1311,3 +1311,35 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
 
 **Not done by AI:** Remaining Phase 2 tasks (`FeedUpdater` handler/service and `DynamoFeedDao` retry backoff).
+
+
+---
+
+**Date:** 2026-12-08
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "ok next" (Task 5 of Phase 2 in `specs/2026-12-08-milestone-4b.md`)
+
+**Changes:**
+- `tweeter-server/src/features/post/StatusFanoutService.ts` — added `updateFeeds(followerAliases, status)` delegating to `IFeedDao.batchWriteFeedItems`.
+- `tweeter-server/src/features/post/handlers/FeedUpdater.ts` — created `FeedUpdater` SQS handler matching `template.yaml` (`features/post/handlers/FeedUpdater.handler`).
+- `specs/2026-12-08-milestone-4b.md` — marked `FeedUpdater` task as completed.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Final Phase 2 task (`DynamoFeedDao.batchWriteFeedItems` exponential backoff + jitter on `UnprocessedItems`).
+
+
+---
+
+**Date:** 2026-12-08
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "fix the duplicate code issue in feedupdater"
+
+**Changes:**
+- `tweeter-server/src/features/post/handlers/SqsEvent.ts` — extracted `processSqsStatusRecords` helper to handle `StatusFanoutService` instantiation, SQS record iteration, JSON parsing, and `Status.fromDto` validation.
+- `tweeter-server/src/features/post/handlers/FollowFetcher.ts` — refactored to use `processSqsStatusRecords`.
+- `tweeter-server/src/features/post/handlers/FeedUpdater.ts` — refactored to use `processSqsStatusRecords`, eliminating duplicated SQS record parsing/validation code.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Final Phase 2 task (`DynamoFeedDao.batchWriteFeedItems` exponential backoff + jitter on `UnprocessedItems`).
