@@ -1358,3 +1358,19 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
 
 **Not done by AI:** Phases 3–5 of Milestone 4B (10K user/follower batch seeding script, SAM deployment & performance verification, and Jest + `ts-mockito` integration test).
+
+
+---
+
+**Date:** 2026-12-09
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "ok lets start the first task of phase three" (Task 1 of Phase 3 in `specs/2026-12-08-milestone-4b.md`)
+
+**Changes:**
+- `tweeter-server/scripts/seed-scale.ts` — created 10,000-user batch seed script (`@scale1`..`@scale10000`) using 25-item `BatchWriteCommand` chunks with exponential backoff + jitter to populate `user` and `follow` (targeting `@allen` by default) and update `followerCount`.
+- `tweeter-server/package.json` — added `"seed:scale"` npm script.
+- `specs/2026-12-08-milestone-4b.md` — marked the batch seed script task as completed.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Running `npm run seed:scale` against AWS DynamoDB (requires temporarily raising `user`, `follow`, and `follow_index` WCUs), deploying with SAM, and running the performance test.
