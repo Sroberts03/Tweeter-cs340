@@ -37,10 +37,20 @@ async function batchWriteAll<T extends Record<string, any>>(
 
     let attempt = 0;
     while (true) {
-      const response = await client.send(
-        new BatchWriteCommand({ RequestItems: requestItems })
-      );
-      const unprocessed = response.UnprocessedItems?.[tableName];
+      let unprocessed: any[] | undefined;
+      try {
+        const response = await client.send(
+          new BatchWriteCommand({ RequestItems: requestItems })
+        );
+        unprocessed = response.UnprocessedItems?.[tableName];
+      } catch (error: any) {
+        if (error?.name === "ProvisionedThroughputExceededException") {
+          unprocessed = requestItems[tableName];
+        } else {
+          throw error;
+        }
+      }
+
       if (!unprocessed || unprocessed.length === 0) {
         break;
       }
@@ -52,7 +62,7 @@ async function batchWriteAll<T extends Record<string, any>>(
       }
 
       requestItems = { [tableName]: unprocessed };
-      const cap = Math.min(5000, 50 * Math.pow(2, attempt));
+      const cap = Math.min(5000, 100 * Math.pow(2, attempt));
       const delay = Math.floor(Math.random() * cap);
       await new Promise((resolve) => setTimeout(resolve, delay));
       attempt++;

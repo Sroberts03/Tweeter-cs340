@@ -1374,3 +1374,17 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
 
 **Not done by AI:** Running `npm run seed:scale` against AWS DynamoDB (requires temporarily raising `user`, `follow`, and `follow_index` WCUs), deploying with SAM, and running the performance test.
+
+
+---
+
+**Date:** 2026-12-09
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** Fixed `ProvisionedThroughputExceededException` in `seed-scale.ts` when writing to `follow_index` GSI.
+
+**Changes:**
+- `tweeter-server/scripts/seed-scale.ts` — updated `batchWriteAll` to catch `ProvisionedThroughputExceededException` (hot-partition throttling on `follow_index`) and retry with exponential backoff + jitter alongside `UnprocessedItems`.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Re-running `AWS_PROFILE=cs340 AWS_REGION=us-east-1 npm run seed:scale` and lowering WCUs afterward.
