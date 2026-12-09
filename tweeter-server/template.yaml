@@ -345,7 +345,7 @@ Resources:
     Type: AWS::SQS::Queue
     Properties:
       QueueName: FeedUpdateQueue
-      VisibilityTimeout: 120
+      VisibilityTimeout: 180
 
 
   #
@@ -604,7 +604,7 @@ Resources:
     Properties:
       FunctionName: feedUpdaterFunction
       Handler: features/post/handlers/FeedUpdater.handler
-      Timeout: 60
+      Timeout: 120
       Policies: *commonPolicies
       Events:
         SQSTrigger:
@@ -612,6 +612,8 @@ Resources:
           Properties:
             Queue: !GetAtt FeedUpdateQueue.Arn
             BatchSize: 1
+            ScalingConfig:
+              MaximumConcurrency: 10
             Enabled: true
 
 

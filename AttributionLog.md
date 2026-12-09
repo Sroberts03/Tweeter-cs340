@@ -1418,3 +1418,18 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
 
 **Not done by AI:** Purging stuck messages in `PostStatusQueue`, running `npm run compile && sam build && sam deploy`, and re-testing 10K fanout performance.
+
+
+---
+
+**Date:** 2026-12-09
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "yes please" (Tune `feedUpdaterFunction` concurrency/timeout and `DynamoFeedDao` retry attempts to prevent 120s SQS redelivery loops under 100 WCU)
+
+**Changes:**
+- `tweeter-server/template.yaml` — increased `FeedUpdateQueue` `VisibilityTimeout` to `180`, increased `feedUpdaterFunction` `Timeout` to `120`, and added `ScalingConfig.MaximumConcurrency: 10` on its SQS trigger.
+- `tweeter-server/src/features/post/dal/dao/DynamoFeedDao.ts` — increased `MAX_BATCH_RETRY_ATTEMPTS` from `10` to `20`.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Purging `PostStatusQueue` / `FeedUpdateQueue`, redeploying (`npm run compile && sam build && sam deploy`), and re-running the 10K performance test.

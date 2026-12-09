@@ -25,7 +25,7 @@ export class DynamoFeedDao implements IFeedDao {
   private static readonly MAX_BATCH_WRITE_SIZE = 25;
   private static readonly BASE_BACKOFF_MS = 50;
   private static readonly MAX_BACKOFF_MS = 5000;
-  private static readonly MAX_BATCH_RETRY_ATTEMPTS = 10;
+  private static readonly MAX_BATCH_RETRY_ATTEMPTS = 20;
 
   public async getPageOfFeedItems(
     receiverAlias: string,
