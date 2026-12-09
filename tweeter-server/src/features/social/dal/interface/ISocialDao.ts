@@ -20,6 +20,15 @@ export interface ISocialDao {
   ): Promise<[User[], boolean]>;
 
   /**
+   * Get a paginated list of follower aliases for a user without hydrating User records.
+   */
+  getPageOfFollowerAliases(
+    followeeAlias: string,
+    pageSize: number,
+    lastFollowerAlias: string | null
+  ): Promise<[string[], boolean]>;
+
+  /**
    * Get a paginated list of followees for a user.
    *
    * @param followerAlias  The user whose followees to retrieve

@@ -9,7 +9,7 @@ import { IStatusQueueDao } from "./dal/interface/IStatusQueueDao";
  * Orchestrates asynchronous status fanout across SQS worker Lambdas.
  */
 export class StatusFanoutService implements Service {
-  private static readonly FOLLOWER_PAGE_SIZE = 100;
+  private static readonly FOLLOWER_PAGE_SIZE = 250;
 
   private readonly socialDao: ISocialDao;
   private readonly feedDao: IFeedDao;
@@ -35,17 +35,17 @@ export class StatusFanoutService implements Service {
     let hasMore = true;
 
     while (hasMore) {
-      const [followers, more] = await this.socialDao.getPageOfFollowers(
-        authorAlias,
-        StatusFanoutService.FOLLOWER_PAGE_SIZE,
-        lastFollowerAlias
-      );
+      const [followerAliases, more] =
+        await this.socialDao.getPageOfFollowerAliases(
+          authorAlias,
+          StatusFanoutService.FOLLOWER_PAGE_SIZE,
+          lastFollowerAlias
+        );
 
-      if (followers.length === 0) {
+      if (followerAliases.length === 0) {
         break;
       }
 
-      const followerAliases = followers.map((follower) => follower.alias);
       await this.statusQueueDao.sendFeedUpdateMessage(followerAliases, status);
 
       hasMore = more;

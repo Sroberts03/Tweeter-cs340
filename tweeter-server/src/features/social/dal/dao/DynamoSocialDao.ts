@@ -28,14 +28,14 @@ export class DynamoSocialDao implements ISocialDao {
   public static readonly SORT_KEY = "followee_alias" as const;
 
   /**
-   * Generic helper that queries followers or followees and resolves them to User models.
+   * Generic helper that queries follower or followee aliases without hydrating User records.
    */
-  private async queryFollowPage(params: {
+  private async queryFollowAliasPage(params: {
     targetAlias: string;
     pageSize: number;
     lastAlias: string | null;
     isFollowersQuery: boolean;
-  }): Promise<[User[], boolean]> {
+  }): Promise<[string[], boolean]> {
     const { targetAlias, pageSize, lastAlias, isFollowersQuery } = params;
     if (!targetAlias?.trim()) {
       return [[], false];
@@ -75,9 +75,23 @@ export class DynamoSocialDao implements ISocialDao {
     const response = await client.send(command);
     const items = (response.Items ?? []) as FollowTableRecord[];
 
-    const aliasesToFetch = items.map((item) =>
+    const aliases = items.map((item) =>
       isFollowersQuery ? item.follower_alias : item.followee_alias
     );
+
+    return [aliases, !!response.LastEvaluatedKey];
+  }
+
+  /**
+   * Generic helper that queries followers or followees and resolves them to User models.
+   */
+  private async queryFollowPage(params: {
+    targetAlias: string;
+    pageSize: number;
+    lastAlias: string | null;
+    isFollowersQuery: boolean;
+  }): Promise<[User[], boolean]> {
+    const [aliasesToFetch, hasMore] = await this.queryFollowAliasPage(params);
 
     const userRecords = await Promise.all(
       aliasesToFetch.map((alias) => DynamoUserDao.getRecord(alias))
@@ -97,7 +111,7 @@ export class DynamoSocialDao implements ISocialDao {
       }
     }
 
-    return [users, !!response.LastEvaluatedKey];
+    return [users, hasMore];
   }
 
   public async getPageOfFollowers(
@@ -106,6 +120,19 @@ export class DynamoSocialDao implements ISocialDao {
     lastFollowerAlias: string | null
   ): Promise<[User[], boolean]> {
     return this.queryFollowPage({
+      targetAlias: followeeAlias,
+      pageSize,
+      lastAlias: lastFollowerAlias,
+      isFollowersQuery: true,
+    });
+  }
+
+  public async getPageOfFollowerAliases(
+    followeeAlias: string,
+    pageSize: number,
+    lastFollowerAlias: string | null
+  ): Promise<[string[], boolean]> {
+    return this.queryFollowAliasPage({
       targetAlias: followeeAlias,
       pageSize,
       lastAlias: lastFollowerAlias,

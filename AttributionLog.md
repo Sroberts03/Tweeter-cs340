@@ -1402,3 +1402,19 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
 
 **Not done by AI:** Task 3 of Phase 3 (SAM deploy + 10K performance test) and Phases 4–5.
+
+
+---
+
+**Date:** 2026-12-09
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "yes please" (Add `getPageOfFollowerAliases` to avoid 10,000 `user` table reads in `FollowFetcher`)
+
+**Changes:**
+- `tweeter-server/src/features/social/dal/interface/ISocialDao.ts` — added `getPageOfFollowerAliases(followeeAlias, pageSize, lastFollowerAlias)`.
+- `tweeter-server/src/features/social/dal/dao/DynamoSocialDao.ts` — extracted `queryFollowAliasPage` from `queryFollowPage` and implemented `getPageOfFollowerAliases` without hydrating `User` records.
+- `tweeter-server/src/features/post/StatusFanoutService.ts` — updated `fetchFollowersForStatus` to use `getPageOfFollowerAliases` with `FOLLOWER_PAGE_SIZE = 250`.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Purging stuck messages in `PostStatusQueue`, running `npm run compile && sam build && sam deploy`, and re-testing 10K fanout performance.
