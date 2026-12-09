@@ -186,7 +186,7 @@ Uncomment and configure the SQS queues and worker Lambdas in `tweeter-server/tem
   - [x] Implement `FollowFetcher` handler/service to paginate `socialDao.getPageOfFollowers` and enqueue batches to `FeedUpdateQueue`.
   - [x] Implement `FeedUpdater` handler/service to call `feedDao.batchWriteFeedItems`.
   - [x] Add exponential backoff + jitter on `UnprocessedItems` in `DynamoFeedDao.batchWriteFeedItems`.
-- [ ] **Phase 3: 10,000-User Seeding & Performance Verification**
+- [x] **Phase 3: 10,000-User Seeding & Performance Verification**
   - [x] Create/update batch seed script (`tweeter-server/scripts/seed-scale.ts` or similar) using 25-item `BatchWriteCommand` for ~10,000 users and 10,000+ followers on one target user.
   - [x] Temporarily scale `user` / `follow` / `follow_index` WCUs, run seed script, and scale WCUs back down.
   - [x] Deploy via SAM (`sam build && sam deploy`), set `feed` WCU $\le 100$, and verify:

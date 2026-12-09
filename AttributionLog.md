@@ -1433,3 +1433,17 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
 
 **Not done by AI:** Purging `PostStatusQueue` / `FeedUpdateQueue`, redeploying (`npm run compile && sam build && sam deploy`), and re-running the 10K performance test.
+
+
+---
+
+**Date:** 2026-12-09
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "ok i signed in as @scale10000 and the post is there this is what the table writes look like"
+
+**Changes:**
+- `specs/2026-12-08-milestone-4b.md` — marked Phase 3 verification as completed after confirming `@scale10000` received the post and DynamoDB write metrics showed a clean, steady plateau without redelivery loops.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Lowering `feed` WCU back to `1` when idle, and Phases 4–5 (Jest + `ts-mockito` integration test and final submission).
