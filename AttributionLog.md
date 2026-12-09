@@ -1388,3 +1388,17 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
 
 **Not done by AI:** Re-running `AWS_PROFILE=cs340 AWS_REGION=us-east-1 npm run seed:scale` and lowering WCUs afterward.
+
+
+---
+
+**Date:** 2026-12-09
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "ok i did task 2" (Task 2 of Phase 3 in `specs/2026-12-08-milestone-4b.md`)
+
+**Changes:**
+- `specs/2026-12-08-milestone-4b.md` — marked `Temporarily scale user / follow / follow_index WCUs, run seed script, and scale WCUs back down` as completed.
+
+**Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
+
+**Not done by AI:** Task 3 of Phase 3 (SAM deploy + 10K performance test) and Phases 4–5.

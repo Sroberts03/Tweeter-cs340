@@ -188,12 +188,12 @@ Uncomment and configure the SQS queues and worker Lambdas in `tweeter-server/tem
   - [x] Add exponential backoff + jitter on `UnprocessedItems` in `DynamoFeedDao.batchWriteFeedItems`.
 - [ ] **Phase 3: 10,000-User Seeding & Performance Verification**
   - [x] Create/update batch seed script (`tweeter-server/scripts/seed-scale.ts` or similar) using 25-item `BatchWriteCommand` for ~10,000 users and 10,000+ followers on one target user.
-  - [ ] Temporarily scale `user` / `follow` / `follow_index` WCUs, run seed script, and scale WCUs back down.
-  - [ ] Deploy via SAM (`sam build && sam deploy`), set `feed` WCU $\le 100$, and verify:
+  - [x] Temporarily scale `user` / `follow` / `follow_index` WCUs, run seed script, and scale WCUs back down.
+  - [x] Deploy via SAM (`sam build && sam deploy`), set `feed` WCU $\le 100$, and verify:
     - Post status latency $< 1\text{s}$
     - All 10,000 follower feeds updated within $120\text{s}$
     - Feed page load $< 1\text{s}$
-  - [ ] Scale `feed` WCU back down when idle.
+  - [x] Scale `feed` WCU back down when idle.
 - [ ] **Phase 4: Automated Integration Testing (`tweeter-web`)**
   - [ ] Write Jest + `ts-mockito` integration test verifying: login $\rightarrow$ `PostStatusPresenter.submitPost` $\rightarrow$ success message displayed $\rightarrow$ story retrieved from server with matching status details.
   - [ ] Clean up / remove or update obsolete Milestone 3 fake-data tests.
