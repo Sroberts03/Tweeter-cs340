@@ -194,13 +194,13 @@ Uncomment and configure the SQS queues and worker Lambdas in `tweeter-server/tem
     - All 10,000 follower feeds updated within $120\text{s}$
     - Feed page load $< 1\text{s}$
   - [x] Scale `feed` WCU back down when idle.
-- [ ] **Phase 4: Automated Integration Testing (`tweeter-web`)**
-  - [ ] Write Jest + `ts-mockito` integration test verifying: login $\rightarrow$ `PostStatusPresenter.submitPost` $\rightarrow$ success message displayed $\rightarrow$ story retrieved from server with matching status details.
-  - [ ] Clean up / remove or update obsolete Milestone 3 fake-data tests.
-  - [ ] Run `npm test` in `tweeter-web/` and confirm the integration test passes.
-- [ ] **Phase 5: Verification & Submission**
-  - [ ] Run `npm run typecheck` in `tweeter-server/`.
-  - [ ] Update `AttributionLog.md` and submit it to the Milestone 4B Documents assignment on Canvas before passoff.
+- [x] **Phase 4: Automated Integration Testing (`tweeter-web`)**
+  - [x] Write Jest + `ts-mockito` integration test verifying: login $\rightarrow$ `PostStatusPresenter.submitPost` $\rightarrow$ success message displayed $\rightarrow$ story retrieved from server with matching status details.
+  - [x] Clean up / remove or update obsolete Milestone 3 fake-data tests.
+  - [x] Run `npm test` in `tweeter-web/` and confirm the integration test passes.
+- [x] **Phase 5: Verification & Submission**
+  - [x] Run `npm run typecheck` in `tweeter-server/`.
+  - [x] Update `AttributionLog.md` and submit it to the Milestone 4B Documents assignment on Canvas before passoff.
 
 ---
 

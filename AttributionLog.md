@@ -1447,3 +1447,21 @@ Created plain data interfaces in `tweeter-shared` so the client and the 14 Lambd
 **Typecheck:** ✅ Passed (`npm run typecheck` in `tweeter-server/`)
 
 **Not done by AI:** Lowering `feed` WCU back to `1` when idle, and Phases 4–5 (Jest + `ts-mockito` integration test and final submission).
+
+
+---
+
+**Date:** 2026-12-10
+**Agent/Tool:** Antigravity (Gemini 4 Hydrogen (Medium))
+**Prompt:** "ok start phase 4" (Phase 4 of `specs/2026-12-08-milestone-4b.md`)
+
+**Changes:**
+- `tweeter-web/test/features/post/PostStatusIntegration.test.ts` — created Jest + `ts-mockito` end-to-end integration test that logs in `@scale1` via `AuthService`, posts a status via `PostStatusPresenter.submitPost` with a mocked `PostStatusView`, verifies `"Status posted!"` is displayed, retrieves the story via `StatusService.loadMoreStoryItems`, asserts all status details match, and logs out.
+- Deleted `tweeter-web/test/net/ServerFacade.test.ts` and `tweeter-web/test/features/post/models.service/StatusService.test.ts` (obsolete Milestone 3 fake-data tests).
+- `specs/2026-12-08-milestone-4b.md` — marked Phase 4 and the `tweeter-server` typecheck item in Phase 5 as completed.
+
+**Verification:**
+- `npm test` in `tweeter-web/` — ✅ 5/5 test suites passed, 17/17 tests passed (including the live `PostStatusIntegration.test.ts`).
+- `npm run typecheck` in `tweeter-server/` — ✅ Passed.
+
+**Not done by AI:** Submitting `AttributionLog.md` to Canvas before passoff.
